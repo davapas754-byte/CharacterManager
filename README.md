@@ -1,35 +1,17 @@
-# Character Manager - TP5 (Java Visual SIH-6406)
+## TP10 — Character Manager Sprint #4 (Theming & MVC Properties)
 
-Character Manager adalah aplikasi berbasis konsol Java yang dirancang untuk mengelola data karakter game (seperti Warrior, Mage, Archer, dan Healer) dengan menerapkan konsep Object-Oriented Programming (OOP) seperti enkapsulasi, enum, konstruktor ganda, dan validasi data.
+### 📸 Screenshot Perbandingan Tampilan
+1. Screenshot 2026-10-31 024337.png
+2. Screenshot 2026-10-31 024017.png
 
-# Bagian C — Penjelasan Rasional Fitur Mandiri (findStrongest)
+### 🎨 Alasan Arsitektur MVC pada Pengaturan Warna
+Warna dan aspek visual disimpan di `AppTheme` (`view`) dan **bukan** sebagai atribut pada class `Character` (`model`) untuk menjaga **pola pemisahan tanggung jawab MVC**. Class `Character` murni bertanggung jawab mengelola state dan logika domain bisnis karakter (seperti level, nama, dan perhitungan status). Jika `Character` mengimpor library Swing/AWT (`java.awt.Color`), layer Model akan terikat kuat (*tightly coupled*) pada framework GUI desktop. Hal ini membuat layer Model sulit diuji (*unit testing*) secara independen dan menghambat migrasi jika aplikasi di masa depan beralih ke platform lain (seperti CLI, Android, atau web).
 
-​Pada kelas CharacterManager, kami menambahkan fitur analitik mandiri yaitu method findStrongest(). Method ini dirancang untuk memindai seluruh karakter yang tersimpan di dalam ArrayList<Character> dan mengembalikan objek Character yang memiliki nilai attackPower terbesar.
-​Rasionalitas & Penerapan Enkapsulasi:
-​Kegunaan Analitik: Fitur ini mempermudah sistem dalam menentukan pemain/karakter terkuat untuk keperluan statistik, arena battle, atau penentuan leaderboard.
-​Penanganan Kasus Khusus (Corner Cases): Jika characterList berada dalam keadaan kosong, method akan secara aman mengembalikan nilai null tanpa menyebabkan crash/IndexOutOfBoundsException.
-​Penerapan Enkapsulasi & Reference: Method ini mengembalikan reference ke objek Character yang ada atau null. Objek ArrayList<Character> utama (characterList) tetap tersembunyi dengan modifier private di dalam CharacterManager, sehingga struktur data internal tidak dapat diubah dari luar tanpa melalui mekanisme method yang sah.
+### ⚙️ Dua Properti Tambahan yang Dipilih
+1. **Border Khusus Per Role (`BorderFactory.createCompoundBorder`)**:
+   - **Alasan**: Memberikan penanda visual berupa garis tepi dengan warna aksen yang lebih terang di sekeliling kartu karakter, dikombinasikan dengan *empty padding* di dalam. Hal ini mempertegas batas antar-kartu dan meningkatkan pembacaan hirarki visual per *role*.
+2. **Tooltip Rich-Text Dinamis (`setToolTipText`)**:
+   - **Alasan**: Menampilkan pop-up informasi detail saat kursor melayang (*hover*) di atas kartu karakter, mencakup deskripsi peranan *role* dan rincian HP/ATK. Ini memberikan konteks tambahan bagi pengguna tanpa membuat tampilan kartu utama menjadi terlalu sesak (*cluttered*).
 
-## Screenshot Output Terminal
-
-![Screenshot Output](Screenshot 2026-10-17 023310.png)
-
-## Struktur Folder Project
-
-```text
-AP3_Tugas/
-├── Screenshot 2026-10-17 023310.png
-├── README.md
-└── src/
-    ├── Main.java
-    └── com/
-        └── unpri/
-            └── charactermanager/
-                └── model/
-                    ├── Character.java
-                    └── CharacterType.java
-
-Nama    : Dava Risqy Alfarizi Pasaribu
-Nim     : (253303621255)
-Kelas   : Semester 3 Pagi A
-Link Google Docs :https://docs.google.com/document/d/1RObdtGXmssjvsLj-1CeujLid8N6qiXRQB-ByLxDigWs/edit?usp=sharing
+### 🔗 Link Google Docs Dokumen Analisis (Bagian D)
+- **Dokumen Analisis**: [JavaVisual_TP10_253303621255_Dava Risqy Alfarizi Pasaribu] (https://docs.google.com/document/d/19oDkryfsqkNypY2nfoiQgxEEjFdotGGoM-o5bnirYo8/edit?usp=sharing)
