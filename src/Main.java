@@ -77,9 +77,10 @@ public class Main {
         System.out.println("\n=== Sprint #2: Fitur Analitik findStrongest() ===");
         System.out.println("Karakter terkuat (attackPower tertinggi): " + manager.findStrongest());
 
-        // --- SPRINT #3 (TP8) & SPRINT #4 (TP10): Penambahan Karakter (Minimal 6 Total) ---
-        // Di manager saat ini ada 4 karakter: Arthur (lv.5), Merlin (lv.3), Ezio (lv.1), Morgana (lv.4).
-        // Tambahkan karakter baru agar total minimal 6 karakter dengan variasi level & role:
+        // --- SPRINT #3 (TP8) & SPRINT #4 (TP10): Penambahan Karakter & MainWindow v0.4 ---
+        // Set level agar mencakup level 1 (disabled), level menengah, dan level >= 5 (highlight emas & bold)
+        c4.setLevel(1);
+
         Character c6 = new Character("Sylvanas", CharacterType.ARCHER, 5, 110);
         Character c7 = new Character("Garrus", CharacterType.WARRIOR, 6, 70);
         manager.addCharacter(c6);
@@ -93,8 +94,8 @@ public class Main {
             mainWindow.setVisible(true);
 
             // Opsional untuk menguji pembaruan tampilan secara dinamis:
-            // c2.setLevel(8);
-            // manager.addCharacter(new Character("Valkyrie", CharacterType.ROGUE, 7, 130));
+            // c2.setLevel(7);
+            // manager.addCharacter(new Character("Valkyrie", CharacterType.ROGUE, 5, 130));
             // mainWindow.refreshView();
         });
     }

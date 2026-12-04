@@ -7,45 +7,44 @@ import javax.swing.BorderFactory;
 import javax.swing.border.Border;
 
 public final class AppTheme {
-    // Minimal 3 warna utama & warna per role
-    public static final Color BACKGROUND_MAIN = new Color(24, 27, 36);
-    public static final Color SURFACE_CARD = new Color(36, 41, 54);
-    public static final Color TEXT_PRIMARY = new Color(238, 242, 247);
-    public static final Color TEXT_MUTED = new Color(165, 175, 192);
-    public static final Color HIGHLIGHT_GOLD = new Color(255, 204, 51);
-    public static final Color ACCENT_STAT = new Color(125, 211, 252);
+    // Minimal 3 warna utama & warna kartu per role
+    public static final Color BG_WINDOW = new Color(18, 20, 29);
+    public static final Color BG_CARD_FALLBACK = new Color(45, 52, 72);
+    public static final Color TEXT_LIGHT = new Color(248, 250, 252);
+    public static final Color TEXT_SUBTLE = new Color(203, 213, 225);
+    public static final Color LEVEL_HIGHLIGHT_TEXT = new Color(255, 224, 102);
+    public static final Color STAT_ACCENT = new Color(125, 211, 252);
 
-    public static final Color ROLE_WARRIOR = new Color(239, 83, 80);
-    public static final Color ROLE_MAGE = new Color(126, 87, 194);
-    public static final Color ROLE_ARCHER = new Color(67, 160, 71);
-    public static final Color ROLE_ROGUE = new Color(255, 167, 38);
+    public static final Color COLOR_WARRIOR = new Color(214, 48, 49);
+    public static final Color COLOR_MAGE = new Color(9, 132, 227);
+    public static final Color COLOR_ARCHER = new Color(0, 184, 148);
+    public static final Color COLOR_ROGUE = new Color(108, 92, 231);
 
-    // Minimal 3 font (memakai logical family agar aman lintas OS)
-    public static final Font FONT_TITLE = new Font("SansSerif", Font.BOLD, 18);
-    public static final Font FONT_CARD_REGULAR = new Font("SansSerif", Font.PLAIN, 13);
-    public static final Font FONT_CARD_HIGHLIGHT = new Font("SansSerif", Font.BOLD, 13);
-    public static final Font FONT_MONO_META = new Font("Monospaced", Font.PLAIN, 12);
+    // Minimal 3 font
+    public static final Font FONT_HEADER = new Font("SansSerif", Font.BOLD, 20);
+    public static final Font FONT_ROW_REGULAR = new Font("SansSerif", Font.BOLD, 13);
+    public static final Font FONT_ROW_HIGHLIGHT = new Font("SansSerif", Font.BOLD, 14);
+    public static final Font FONT_FOOTER = new Font("Monospaced", Font.BOLD, 12);
 
     // Minimal 1 border
-    public static final Border CARD_BORDER = BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(70, 79, 102), 1, true),
-            BorderFactory.createEmptyBorder(8, 12, 8, 12)
+    public static final Border ROW_BORDER = BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(255, 255, 255, 35), 1),
+            BorderFactory.createEmptyBorder(12, 16, 12, 16)
     );
-    public static final Border PANEL_PADDING = BorderFactory.createEmptyBorder(14, 16, 14, 16);
+    public static final Border WINDOW_PADDING = BorderFactory.createEmptyBorder(16, 20, 16, 20);
 
     private AppTheme() {
-        // Mencegah instansiasi utility class tema
     }
 
     public static Color colorFor(CharacterType type) {
         if (type == null) {
-            return TEXT_PRIMARY;
+            return BG_CARD_FALLBACK;
         }
         return switch (type) {
-            case WARRIOR -> ROLE_WARRIOR;
-            case MAGE -> ROLE_MAGE;
-            case ARCHER -> ROLE_ARCHER;
-            case ROGUE -> ROLE_ROGUE;
+            case WARRIOR -> COLOR_WARRIOR;
+            case MAGE -> COLOR_MAGE;
+            case ARCHER -> COLOR_ARCHER;
+            case ROGUE -> COLOR_ROGUE;
         };
     }
 }

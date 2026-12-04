@@ -3,77 +3,85 @@ package com.unpri.charactermanager.view;
 import com.unpri.charactermanager.model.CharacterManager;
 import com.unpri.charactermanager.model.Character;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.util.ArrayList;
+import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.SwingConstants;
 
 public class MainWindow extends JFrame {
     public static final int HIGHLIGHT_MIN_LEVEL = 5;
-    public static final int LOW_LEVEL_DISABLED_THRESHOLD = 1;
+    public static final int DISABLED_MAX_LEVEL = 1;
 
     private final CharacterManager manager;
+    private final JLabel titleLabel;
     private final JPanel listPanel;
-    private final JLabel averageLevelLabel;
+    private final JLabel avgLevelLabel;
 
     public MainWindow(CharacterManager manager) {
         this.manager = manager;
 
-        setTitle("Character Manager v0.4 — Sprint #4 (TP10)");
+        setTitle("Character Manager v0.4");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        JPanel rootPanel = new JPanel(new BorderLayout(10, 10));
-        rootPanel.setBackground(AppTheme.BACKGROUND_MAIN);
-        rootPanel.setBorder(AppTheme.PANEL_PADDING);
-        rootPanel.setOpaque(true);
+        JPanel root = new JPanel(new BorderLayout(12, 12));
+        root.setBackground(AppTheme.BG_WINDOW);
+        root.setBorder(AppTheme.WINDOW_PADDING);
+        root.setOpaque(true);
 
-        JLabel headerLabel = new JLabel("Character Roster & Theme Preview (v0.4)");
-        headerLabel.setFont(AppTheme.FONT_TITLE);
-        headerLabel.setForeground(AppTheme.TEXT_PRIMARY);
-        rootPanel.add(headerLabel, BorderLayout.NORTH);
+        titleLabel = new JLabel("", SwingConstants.CENTER);
+        titleLabel.setFont(AppTheme.FONT_HEADER);
+        titleLabel.setForeground(AppTheme.TEXT_LIGHT);
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        root.add(titleLabel, BorderLayout.NORTH);
 
         listPanel = new JPanel();
         listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
-        listPanel.setBackground(AppTheme.BACKGROUND_MAIN);
+        listPanel.setBackground(AppTheme.BG_WINDOW);
         listPanel.setOpaque(true);
 
         JScrollPane scrollPane = new JScrollPane(listPanel);
-        scrollPane.setPreferredSize(new Dimension(560, 320));
-        scrollPane.getViewport().setBackground(AppTheme.BACKGROUND_MAIN);
-        scrollPane.setBorder(null);
-        rootPanel.add(scrollPane, BorderLayout.CENTER);
+        scrollPane.setPreferredSize(new Dimension(460, 320));
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.getViewport().setBackground(AppTheme.BG_WINDOW);
+        root.add(scrollPane, BorderLayout.CENTER);
 
-        averageLevelLabel = new JLabel();
-        averageLevelLabel.setFont(AppTheme.FONT_MONO_META);
-        averageLevelLabel.setForeground(AppTheme.ACCENT_STAT);
-        rootPanel.add(averageLevelLabel, BorderLayout.SOUTH);
+        avgLevelLabel = new JLabel("", SwingConstants.CENTER);
+        avgLevelLabel.setFont(AppTheme.FONT_FOOTER);
+        avgLevelLabel.setForeground(AppTheme.STAT_ACCENT);
+        root.add(avgLevelLabel, BorderLayout.SOUTH);
 
-        setContentPane(rootPanel);
+        setContentPane(root);
         refreshView();
     }
 
     public final void refreshView() {
+        ArrayList<Character> characters = manager.getAllCharacters();
+        titleLabel.setText(String.format("Daftar Karakter (%d)", characters.size()));
+
         listPanel.removeAll();
 
-        ArrayList<Character> characters = manager.getAllCharacters();
         if (characters.isEmpty()) {
-            JLabel emptyLabel = new JLabel("Belum ada karakter terdaftar.");
-            emptyLabel.setFont(AppTheme.FONT_CARD_REGULAR);
-            emptyLabel.setForeground(AppTheme.TEXT_MUTED);
-            listPanel.add(emptyLabel);
+            JLabel empty = new JLabel("Belum ada karakter", SwingConstants.CENTER);
+            empty.setFont(AppTheme.FONT_ROW_REGULAR);
+            empty.setForeground(AppTheme.TEXT_SUBTLE);
+            empty.setAlignmentX(Component.CENTER_ALIGNMENT);
+            listPanel.add(empty);
         } else {
             for (Character c : characters) {
-                JPanel card = createCharacterCard(c);
-                listPanel.add(card);
-                listPanel.add(Box.createVerticalStrut(8));
+                JLabel row = createCharacterRow(c);
+                listPanel.add(row);
+                listPanel.add(Box.createVerticalStrut(10));
             }
         }
 
-        averageLevelLabel.setText(String.format("Rata-rata Level: %.2f", manager.getAverageLevel()));
+        avgLevelLabel.setText(String.format("Rata-rata Level: %.2f", manager.getAverageLevel()));
 
         listPanel.revalidate();
         listPanel.repaint();
@@ -81,60 +89,41 @@ public class MainWindow extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    private JPanel createCharacterCard(Character c) {
-        JPanel card = new JPanel(new BorderLayout(8, 4));
-        card.setBackground(AppTheme.SURFACE_CARD);
-        card.setBorder(AppTheme.CARD_BORDER);
-        card.setOpaque(true);
+    private JLabel createCharacterRow(Character c) {
+        String text = String.format(
+                "%s | %s | Lv.%d | HP:%d | ATK:%d",
+                c.getName(),
+                c.getType().name(),
+                c.getLevel(),
+                c.getHitPoints(),
+                c.getAttackPower()
+        );
+
+        JLabel row = new JLabel(text, SwingConstants.CENTER);
+        row.setOpaque(true);
+        row.setBackground(AppTheme.colorFor(c.getType()));
+        row.setBorder(AppTheme.ROW_BORDER);
+        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, row.getPreferredSize().height));
+        row.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         boolean isHighLevel = c.getLevel() >= HIGHLIGHT_MIN_LEVEL;
-        boolean isStarterLevel = c.getLevel() <= LOW_LEVEL_DISABLED_THRESHOLD;
-
-        JLabel titleLabel = new JLabel(String.format("%s  [Lv.%d]", c.getName(), c.getLevel()));
-        titleLabel.setFont(isHighLevel ? AppTheme.FONT_CARD_HIGHLIGHT : AppTheme.FONT_CARD_REGULAR);
-        titleLabel.setForeground(isHighLevel ? AppTheme.HIGHLIGHT_GOLD : AppTheme.TEXT_PRIMARY);
-
-        JLabel roleLabel = new JLabel(c.getType().name());
-        roleLabel.setFont(AppTheme.FONT_MONO_META);
-        roleLabel.setForeground(AppTheme.colorFor(c.getType()));
-        roleLabel.setOpaque(true);
-        roleLabel.setBackground(AppTheme.BACKGROUND_MAIN);
-
-        JLabel statsLabel = new JLabel(String.format(
-                "HP: %d  |  ATK: %d  |  Mana: %d  |  Status: %s",
-                c.getHitPoints(),
-                c.getAttackPower(),
-                c.getMana(),
-                c.isAlive() ? "Alive" : "Defeated"
-        ));
-        statsLabel.setFont(AppTheme.FONT_MONO_META);
-        statsLabel.setForeground(isHighLevel ? AppTheme.HIGHLIGHT_GOLD : AppTheme.TEXT_MUTED);
+        row.setFont(isHighLevel ? AppTheme.FONT_ROW_HIGHLIGHT : AppTheme.FONT_ROW_REGULAR);
+        row.setForeground(isHighLevel ? AppTheme.LEVEL_HIGHLIGHT_TEXT : AppTheme.TEXT_LIGHT);
 
         // Properti tambahan #1: Tooltip detail statistik
-        String tooltipText = String.format(
-                "<html><b>%s</b> (%s)<br/>Level: %d | HP: %d | ATK: %d | Mana: %d</html>",
+        row.setToolTipText(String.format(
+                "%s (%s) — Lv.%d | HP: %d | ATK: %d | Mana: %d",
                 c.getName(),
                 c.getType().name(),
                 c.getLevel(),
                 c.getHitPoints(),
                 c.getAttackPower(),
                 c.getMana()
-        );
-        card.setToolTipText(tooltipText);
-        titleLabel.setToolTipText(tooltipText);
-        statsLabel.setToolTipText(tooltipText);
+        ));
 
-        // Properti tambahan #2: setEnabled(false) untuk karakter level 1
-        boolean enabled = !isStarterLevel;
-        card.setEnabled(enabled);
-        titleLabel.setEnabled(enabled);
-        roleLabel.setEnabled(enabled);
-        statsLabel.setEnabled(enabled);
+        // Properti tambahan #2: Nonaktifkan baris karakter level <= 1
+        row.setEnabled(c.getLevel() > DISABLED_MAX_LEVEL);
 
-        card.add(titleLabel, BorderLayout.WEST);
-        card.add(roleLabel, BorderLayout.EAST);
-        card.add(statsLabel, BorderLayout.SOUTH);
-
-        return card;
+        return row;
     }
 }
