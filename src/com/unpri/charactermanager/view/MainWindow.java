@@ -33,7 +33,7 @@ public class MainWindow extends JFrame {
     public MainWindow(CharacterManager manager) {
         this.manager = manager;
 
-        setTitle("Character Manager v0.5 — Sprint #5 (TP12)");
+        setTitle("Character Manager v0.6 — Sprint #6 (TP14)");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         JPanel rootPanel = new JPanel(new BorderLayout(12, 12));
@@ -41,15 +41,14 @@ public class MainWindow extends JFrame {
         rootPanel.setBorder(AppTheme.WINDOW_PADDING);
         rootPanel.setOpaque(true);
 
-        // --- NORTH: Header + Panel Statistik GridLayout (2x2) ---
+        // --- NORTH: Header + Statistik 2x2 + CharacterFormPanel ---
         JPanel northWrapper = new JPanel(new BorderLayout(8, 8));
         northWrapper.setBackground(AppTheme.BG_WINDOW);
         northWrapper.setOpaque(true);
 
-        headerTitleLabel = new JLabel("Character Manager — Layout & Responsivitas", SwingConstants.LEFT);
+        headerTitleLabel = new JLabel("Character Manager — Form Input & Validasi (v0.6)", SwingConstants.LEFT);
         headerTitleLabel.setFont(AppTheme.FONT_HEADER);
         headerTitleLabel.setForeground(AppTheme.TEXT_LIGHT);
-        northWrapper.add(headerTitleLabel, BorderLayout.NORTH);
 
         JPanel statsGridPanel = new JPanel(new GridLayout(2, 2, 10, 8));
         statsGridPanel.setBackground(AppTheme.BG_WINDOW);
@@ -65,7 +64,16 @@ public class MainWindow extends JFrame {
         statsGridPanel.add(statHighLevelLabel);
         statsGridPanel.add(statStrongestLabel);
 
-        northWrapper.add(statsGridPanel, BorderLayout.CENTER);
+        JPanel topHeaderAndStats = new JPanel(new BorderLayout(6, 6));
+        topHeaderAndStats.setBackground(AppTheme.BG_WINDOW);
+        topHeaderAndStats.setOpaque(true);
+        topHeaderAndStats.add(headerTitleLabel, BorderLayout.NORTH);
+        topHeaderAndStats.add(statsGridPanel, BorderLayout.CENTER);
+
+        CharacterFormPanel formPanel = new CharacterFormPanel(manager, this::refreshList);
+
+        northWrapper.add(topHeaderAndStats, BorderLayout.NORTH);
+        northWrapper.add(formPanel, BorderLayout.CENTER);
         rootPanel.add(northWrapper, BorderLayout.NORTH);
 
         // --- CENTER: Daftar Karakter Berscroll dalam JScrollPane ---
@@ -80,14 +88,14 @@ public class MainWindow extends JFrame {
         scrollContentWrapper.add(listContainerPanel, BorderLayout.NORTH);
 
         JScrollPane scrollPane = new JScrollPane(scrollContentWrapper);
-        scrollPane.setPreferredSize(new Dimension(520, 300));
+        scrollPane.setPreferredSize(new Dimension(540, 280));
         scrollPane.setBorder(AppTheme.ROW_BORDER);
         scrollPane.getViewport().setBackground(AppTheme.BG_WINDOW);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         rootPanel.add(scrollPane, BorderLayout.CENTER);
 
-        // --- EAST: Legenda Role (BoxLayout Y_AXIS, strut, glue) ---
+        // --- EAST: Legenda Role ---
         legendPanel = new JPanel();
         legendPanel.setLayout(new BoxLayout(legendPanel, BoxLayout.Y_AXIS));
         legendPanel.setBackground(AppTheme.BG_WINDOW);
@@ -96,7 +104,7 @@ public class MainWindow extends JFrame {
         buildLegendItems();
         rootPanel.add(legendPanel, BorderLayout.EAST);
 
-        // --- SOUTH: Bar Status (Teks Kiri, "v0.5" Kanan) ---
+        // --- SOUTH: Bar Status ---
         JPanel statusBarPanel = new JPanel(new BorderLayout(8, 0));
         statusBarPanel.setBackground(AppTheme.BG_WINDOW);
         statusBarPanel.setOpaque(true);
@@ -105,7 +113,7 @@ public class MainWindow extends JFrame {
         statusLeftLabel.setFont(AppTheme.FONT_FOOTER);
         statusLeftLabel.setForeground(AppTheme.TEXT_SUBTLE);
 
-        JLabel statusRightLabel = new JLabel("v0.5");
+        JLabel statusRightLabel = new JLabel("v0.6");
         statusRightLabel.setFont(AppTheme.FONT_FOOTER);
         statusRightLabel.setForeground(AppTheme.STAT_ACCENT);
 
@@ -114,9 +122,9 @@ public class MainWindow extends JFrame {
         rootPanel.add(statusBarPanel, BorderLayout.SOUTH);
 
         setContentPane(rootPanel);
-        refreshView();
+        refreshList();
         pack();
-        setMinimumSize(new Dimension(680, 420));
+        setMinimumSize(new Dimension(760, 540));
         setLocationRelativeTo(null);
     }
 
@@ -157,7 +165,7 @@ public class MainWindow extends JFrame {
         legendPanel.add(Box.createVerticalGlue());
     }
 
-    public final void refreshView() {
+    public final void refreshList() {
         ArrayList<Character> characters = manager.getAllCharacters();
         listContainerPanel.removeAll();
 
@@ -173,7 +181,7 @@ public class MainWindow extends JFrame {
                 ? strongest.getName() + " (ATK " + strongest.getAttackPower() + ")"
                 : "-";
 
-        statTotalLabel.setText("Total Karakter: " + characters.size());
+        statTotalLabel.setText("Total Karakter: " + characters.size() + " / " + CharacterManager.MAX_CHARACTERS);
         statAvgLevelLabel.setText(String.format("Rata-rata Level: %.2f", manager.getAverageLevel()));
         statHighLevelLabel.setText("Level >= " + HIGHLIGHT_MIN_LEVEL + ": " + highLevelCount);
         statStrongestLabel.setText("Terkuat: " + strongestText);
@@ -192,7 +200,7 @@ public class MainWindow extends JFrame {
             }
         }
 
-        statusLeftLabel.setText("Menampilkan " + characters.size() + " karakter | Resize jendela untuk menguji responsivitas");
+        statusLeftLabel.setText("Total karakter aktif: " + characters.size() + " | Form siap menerima input");
 
         listContainerPanel.revalidate();
         listContainerPanel.repaint();

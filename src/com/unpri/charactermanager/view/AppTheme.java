@@ -7,31 +7,28 @@ import javax.swing.BorderFactory;
 import javax.swing.border.Border;
 
 public final class AppTheme {
-    // Minimal 3 warna utama & warna kartu per role
-    public static final Color BG_WINDOW = new Color(18, 20, 29);
-    public static final Color BG_CARD_FALLBACK = new Color(45, 52, 72);
-    public static final Color TEXT_LIGHT = new Color(248, 250, 252);
-    public static final Color TEXT_SUBTLE = new Color(203, 213, 225);
-    public static final Color LEVEL_HIGHLIGHT_TEXT = TEXT_LIGHT;
-    public static final Color STAT_ACCENT = new Color(125, 211, 252);
+    public static final Color BG_WINDOW = new Color(24, 28, 36);
+    public static final Color BG_CARD_FALLBACK = new Color(36, 42, 54);
+    public static final Color TEXT_LIGHT = new Color(241, 245, 249);
+    public static final Color TEXT_SUBTLE = new Color(148, 163, 184);
+    public static final Color STAT_ACCENT = new Color(250, 204, 21);
+    public static final Color LEVEL_HIGHLIGHT_TEXT = new Color(254, 240, 138);
 
-    public static final Color COLOR_WARRIOR = new Color(214, 48, 49);
-    public static final Color COLOR_MAGE = new Color(9, 132, 227);
-    public static final Color COLOR_ARCHER = new Color(0, 184, 148);
-    public static final Color COLOR_ROGUE = new Color(108, 92, 231);
+    public static final Color ROLE_WARRIOR = new Color(153, 27, 27);
+    public static final Color ROLE_MAGE = new Color(30, 64, 175);
+    public static final Color ROLE_ARCHER = new Color(22, 101, 52);
+    public static final Color ROLE_ROGUE = new Color(107, 33, 168);
 
-    // Minimal 3 font
-    public static final Font FONT_HEADER = new Font("SansSerif", Font.BOLD, 20);
-    public static final Font FONT_ROW_REGULAR = new Font("SansSerif", Font.BOLD, 13);
-    public static final Font FONT_ROW_HIGHLIGHT = new Font("SansSerif", Font.BOLD, 14);
-    public static final Font FONT_FOOTER = new Font("Monospaced", Font.BOLD, 12);
+    public static final Font FONT_HEADER = new Font("SansSerif", Font.BOLD, 18);
+    public static final Font FONT_ROW_REGULAR = new Font("SansSerif", Font.PLAIN, 13);
+    public static final Font FONT_ROW_HIGHLIGHT = new Font("SansSerif", Font.BOLD, 13);
+    public static final Font FONT_FOOTER = new Font("SansSerif", Font.PLAIN, 12);
 
-    // Minimal 1 border
+    public static final Border WINDOW_PADDING = BorderFactory.createEmptyBorder(14, 14, 14, 14);
     public static final Border ROW_BORDER = BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(255, 255, 255, 35), 1),
-            BorderFactory.createEmptyBorder(12, 16, 12, 16)
+            BorderFactory.createLineBorder(new Color(71, 85, 105), 1),
+            BorderFactory.createEmptyBorder(8, 10, 8, 10)
     );
-    public static final Border WINDOW_PADDING = BorderFactory.createEmptyBorder(16, 20, 16, 20);
 
     private AppTheme() {
     }
@@ -41,10 +38,10 @@ public final class AppTheme {
             return BG_CARD_FALLBACK;
         }
         return switch (type) {
-            case WARRIOR -> COLOR_WARRIOR;
-            case MAGE -> COLOR_MAGE;
-            case ARCHER -> COLOR_ARCHER;
-            case ROGUE -> COLOR_ROGUE;
+            case WARRIOR -> ROLE_WARRIOR;
+            case MAGE -> ROLE_MAGE;
+            case ARCHER -> ROLE_ARCHER;
+            case ROGUE -> ROLE_ROGUE;
         };
     }
 }

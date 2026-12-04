@@ -39,19 +39,23 @@ public class Main {
 
         Character duplicateArthur = new Character("Arthur", CharacterType.MAGE, 6, 100);
         System.out.println("c1.equals(duplicateArthur): " + c1.equals(duplicateArthur));
-        System.out.println("Tambah duplikat 'Arthur': " + manager.addCharacter(duplicateArthur));
-        System.out.println("Total karakter terdaftar: " + manager.getTotalCharacters());
+        try {
+            System.out.println("Tambah duplikat 'Arthur': " + manager.addCharacter(duplicateArthur));
+        } catch (IllegalArgumentException ex) {
+            System.out.println("Ditolak Model (duplikat): " + ex.getMessage());
+        }
+        System.out.println("Total karakter terdaftar: " + manager.getCount());
 
         System.out.println("Cari 'Merlin': " + manager.findByName("Merlin"));
-        System.out.println("Hapus 'Legolas': " + manager.removeCharacter("Legolas"));
-        System.out.println("Total karakter setelah hapus 'Legolas': " + manager.getTotalCharacters());
+        System.out.println("Hapus 'Legolas': " + manager.removeCharacterByName("Legolas"));
+        System.out.println("Total karakter setelah hapus 'Legolas': " + manager.getCount());
 
         System.out.println("\n=== Sprint #2: Eksperimen Salinan getAllCharacters() ===");
         ArrayList<Character> salinanList = manager.getAllCharacters();
         int jumlahSebelumClear = salinanList.size();
         salinanList.clear();
         System.out.println("Ukuran list salinan setelah di-clear(): " + salinanList.size());
-        System.out.println("Ukuran list asli di manager (tetap " + jumlahSebelumClear + "): " + manager.getTotalCharacters());
+        System.out.println("Ukuran list asli di manager (tetap " + jumlahSebelumClear + "): " + manager.getCount());
 
         System.out.println("\n=== Sprint #2: Mini-Challenge ===");
         System.out.println("Rata-rata level karakter: " + manager.getAverageLevel());
@@ -59,7 +63,12 @@ public class Main {
         Character c5 = new Character("Morgana", CharacterType.MAGE, 4, 180);
         manager.addCharacter(c5);
 
-        ArrayList<Character> daftarMage = manager.findByType(CharacterType.MAGE);
+        ArrayList<Character> daftarMage = new ArrayList<>();
+        for (Character ch : manager.getAllCharacters()) {
+            if (ch.getType() == CharacterType.MAGE) {
+                daftarMage.add(ch);
+            }
+        }
         System.out.println("Jumlah karakter bertipe MAGE: " + daftarMage.size());
         for (Character mage : daftarMage) {
             System.out.println(" - " + mage);
@@ -69,8 +78,6 @@ public class Main {
         System.out.println("Karakter terkuat (attackPower tertinggi): " + manager.findStrongest());
 
         // --- SPRINT #5 (TP12): Minimal 8 Karakter Variasi Level & Role ---
-        // Saat ini di manager ada 4 karakter: Arthur (lv.5), Merlin (lv.3), Ezio (lv.1), Morgana (lv.4).
-        // Tambahkan 4 karakter baru agar total menjadi 8 karakter.
         c4.setLevel(1);
         Character c6 = new Character("Sylvanas", CharacterType.ARCHER, 5, 110);
         Character c7 = new Character("Garrus", CharacterType.WARRIOR, 6, 70);
@@ -82,8 +89,27 @@ public class Main {
         manager.addCharacter(c8);
         manager.addCharacter(c9);
 
-        System.out.println("\n=== Sprint #5 (TP12): Meluncurkan MainWindow v0.5 ===");
-        System.out.println("Total karakter di MainWindow: " + manager.getTotalCharacters());
+        // --- SPRINT #6 (TP14): Verifikasi isNameTaken() & Aturan Domain Model ---
+        System.out.println("\n=== Sprint #6 (TP14): Cek isNameTaken() & Validasi Model ===");
+        System.out.println("Apakah nama 'arthur' sudah terpakai? " + manager.isNameTaken("arthur"));
+        System.out.println("Apakah nama 'Kael' sudah terpakai? " + manager.isNameTaken("Kael"));
+
+        try {
+            Character invalidMage = new Character("ArchmageX", CharacterType.MAGE, 75, 200);
+            manager.addCharacter(invalidMage);
+        } catch (IllegalArgumentException ex) {
+            System.out.println("Validasi Model (MAGE > 60): " + ex.getMessage());
+        }
+
+        try {
+            Character invalidLevel = new Character("LowLv", CharacterType.WARRIOR, 0, 50);
+            manager.addCharacter(invalidLevel);
+        } catch (IllegalArgumentException ex) {
+            System.out.println("Validasi Model (Level < 1): " + ex.getMessage());
+        }
+
+        System.out.println("\n=== Sprint #6 (TP14): Meluncurkan MainWindow v0.6 ===");
+        System.out.println("Total karakter awal di MainWindow: " + manager.getCount());
 
         SwingUtilities.invokeLater(() -> {
             MainWindow mainWindow = new MainWindow(manager);

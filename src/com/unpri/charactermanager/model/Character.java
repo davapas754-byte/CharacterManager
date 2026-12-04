@@ -3,6 +3,12 @@ package com.unpri.charactermanager.model;
 import java.util.Objects;
 
 public class Character {
+    public static final int MIN_LEVEL = 1;
+    public static final int MAX_LEVEL = 99;
+    public static final int MAX_MAGE_LEVEL = 60;
+    public static final int MIN_MANA = 0;
+    public static final int MAX_MANA = 1000;
+
     private String name;
     private CharacterType type;
     private int level;
@@ -10,34 +16,90 @@ public class Character {
     private int attackPower;
     private int mana;
 
-    // Constructor 1: Hanya nama dan tipe (level default = 1, mana default = 50)
     public Character(String name, CharacterType type) {
         this(name, type, 1, 50);
     }
 
-    // Constructor 2: Lengkap dengan level dan mana awal
     public Character(String name, CharacterType type, int level, int mana) {
-        this.name = name;
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nama karakter tidak boleh kosong.");
+        }
+        if (type == null) {
+            throw new IllegalArgumentException("Role karakter tidak boleh null.");
+        }
+        if (level < MIN_LEVEL || level > MAX_LEVEL) {
+            throw new IllegalArgumentException(
+                    "Level karakter harus berada di rentang " + MIN_LEVEL + "–" + MAX_LEVEL + "."
+            );
+        }
+        if (type == CharacterType.MAGE && level > MAX_MAGE_LEVEL) {
+            throw new IllegalArgumentException(
+                    "Karakter bertipe MAGE maksimal level " + MAX_MAGE_LEVEL + "."
+            );
+        }
+        if (mana < MIN_MANA || mana > MAX_MANA) {
+            throw new IllegalArgumentException(
+                    "Mana karakter harus berada di rentang " + MIN_MANA + "–" + MAX_MANA + "."
+            );
+        }
+        this.name = name.trim();
         this.type = type;
-        if (level < 1) {
-            throw new IllegalArgumentException("Level minimal adalah 1");
-        }
-        if (mana < 0) {
-            throw new IllegalArgumentException("Mana tidak boleh bernilai negatif!");
-        }
         this.level = level;
-        this.hitPoints = 100 + (level * 20);
-        this.attackPower = 15 + (level * 5);
         this.mana = mana;
+        recalculateStats();
     }
 
-    // Getter & Setter
+    private void setLevelInternal(int level, CharacterType targetType) {
+        if (targetType == null) {
+            throw new IllegalArgumentException("Role karakter tidak boleh null.");
+        }
+        if (level < MIN_LEVEL || level > MAX_LEVEL) {
+            throw new IllegalArgumentException(
+                    "Level karakter harus berada di rentang " + MIN_LEVEL + "–" + MAX_LEVEL + "."
+            );
+        }
+        if (targetType == CharacterType.MAGE && level > MAX_MAGE_LEVEL) {
+            throw new IllegalArgumentException(
+                    "Karakter bertipe MAGE maksimal level " + MAX_MAGE_LEVEL + "."
+            );
+        }
+        this.level = level;
+    }
+
+    private void recalculateStats() {
+        switch (this.type) {
+            case WARRIOR -> {
+                this.hitPoints = 120 + (this.level - 1) * 25;
+                this.attackPower = 18 + (this.level - 1) * 5;
+            }
+            case MAGE -> {
+                this.hitPoints = 80 + (this.level - 1) * 14;
+                this.attackPower = 24 + (this.level - 1) * 7;
+            }
+            case ARCHER -> {
+                this.hitPoints = 95 + (this.level - 1) * 18;
+                this.attackPower = 21 + (this.level - 1) * 6;
+            }
+            case ROGUE -> {
+                this.hitPoints = 90 + (this.level - 1) * 16;
+                this.attackPower = 22 + (this.level - 1) * 6;
+            }
+            default -> {
+                this.hitPoints = 100 + (this.level - 1) * 15;
+                this.attackPower = 15 + (this.level - 1) * 4;
+            }
+        }
+    }
+
     public String getName() {
         return name;
     }
 
     public void setName(String name) {
-        this.name = name;
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nama karakter tidak boleh kosong.");
+        }
+        this.name = name.trim();
     }
 
     public CharacterType getType() {
@@ -45,82 +107,73 @@ public class Character {
     }
 
     public void setType(CharacterType type) {
+        if (type == null) {
+            throw new IllegalArgumentException("Role karakter tidak boleh null.");
+        }
+        if (this.level > 0 && type == CharacterType.MAGE && this.level > MAX_MAGE_LEVEL) {
+            throw new IllegalArgumentException(
+                    "Karakter bertipe MAGE maksimal level " + MAX_MAGE_LEVEL + "."
+            );
+        }
         this.type = type;
+        if (this.level > 0) {
+            recalculateStats();
+        }
     }
 
     public int getLevel() {
         return level;
     }
 
-    // Menghitung ulang hitPoints dan attackPower secara otomatis di dalam class
     public void setLevel(int level) {
-        if (level < 1) {
-            throw new IllegalArgumentException("Level minimal adalah 1");
-        }
-        this.level = level;
-        this.hitPoints = 100 + (level * 20);
-        this.attackPower = 15 + (level * 5);
+        CharacterType targetType = (this.type != null) ? this.type : CharacterType.WARRIOR;
+        setLevelInternal(level, targetType);
+        recalculateStats();
     }
 
     public int getHitPoints() {
         return hitPoints;
     }
 
-    public void setHitPoints(int hitPoints) {
-        this.hitPoints = hitPoints;
-    }
-
     public int getAttackPower() {
         return attackPower;
-    }
-
-    public void setAttackPower(int attackPower) {
-        this.attackPower = attackPower;
     }
 
     public int getMana() {
         return mana;
     }
 
-    // Validasi: lempar IllegalArgumentException jika mana negatif
     public void setMana(int mana) {
-        if (mana < 0) {
-            throw new IllegalArgumentException("Mana tidak boleh bernilai negatif!");
+        if (mana < MIN_MANA || mana > MAX_MANA) {
+            throw new IllegalArgumentException(
+                    "Mana karakter harus berada di rentang " + MIN_MANA + "–" + MAX_MANA + "."
+            );
         }
         this.mana = mana;
     }
 
-    // Method baru Bagian B
     public boolean isAlive() {
-        return this.hitPoints > 0;
+        return hitPoints > 0;
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (!(obj instanceof Character)) {
-            return false;
-        }
-        Character other = (Character) obj;
-        return Objects.equals(this.name, other.name);
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Character other)) return false;
+        return name != null && other.name != null
+                && name.trim().equalsIgnoreCase(other.name.trim());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(name);
+        return Objects.hash(name == null ? "" : name.trim().toLowerCase());
     }
 
     @Override
     public String toString() {
-        return "Character{" +
-                "name='" + name + '\'' +
-                ", type=" + type +
-                ", level=" + level +
-                ", hitPoints=" + hitPoints +
-                ", attackPower=" + attackPower +
-                ", mana=" + mana +
-                '}';
+        return String.format(
+                "%s [%s] Lv.%d (HP: %d, ATK: %d, Mana: %d)",
+                name, type, level, hitPoints, attackPower, mana
+        );
     }
 }
