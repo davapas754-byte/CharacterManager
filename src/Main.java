@@ -7,7 +7,6 @@ import javax.swing.SwingUtilities;
 
 public class Main {
     public static void main(String[] args) {
-        // --- BAGIAN A (Sprint #1): 3 Karakter + Demo Level Up ---
         Character c1 = new Character("Arthur", CharacterType.WARRIOR);
         Character c2 = new Character("Merlin", CharacterType.MAGE, 3, 120);
         Character c3 = new Character("Legolas", CharacterType.ARCHER, 2, 80);
@@ -21,7 +20,6 @@ public class Main {
         c1.setLevel(5);
         System.out.println(c1);
 
-        // --- BAGIAN B (Sprint #1): Karakter Baru, setMana(), & isAlive() ---
         System.out.println("\n=== Demo Ekstensi Fitur (Mana & isAlive) ===");
         Character c4 = new Character("Ezio", CharacterType.ROGUE);
         c4.setMana(150);
@@ -29,11 +27,9 @@ public class Main {
         System.out.println(c4);
         System.out.println("Apakah " + c4.getName() + " masih hidup? " + c4.isAlive());
 
-        // --- SPRINT #2 — BAGIAN A: CharacterManager, Duplikat & Salinan List ---
         System.out.println("\n=== Sprint #2: CharacterManager & Validasi Duplikat ===");
         CharacterManager manager = new CharacterManager();
 
-        // Uji getAverageLevel saat list masih kosong (hindari pembagian nol)
         System.out.println("Rata-rata level saat manager kosong: " + manager.getAverageLevel());
 
         System.out.println("Tambah Arthur: " + manager.addCharacter(c1));
@@ -41,18 +37,15 @@ public class Main {
         System.out.println("Tambah Legolas: " + manager.addCharacter(c3));
         System.out.println("Tambah Ezio: " + manager.addCharacter(c4));
 
-        // Uji penolakan nama duplikat (mengandalkan equals() berdasarkan nama)
         Character duplicateArthur = new Character("Arthur", CharacterType.MAGE, 6, 100);
         System.out.println("c1.equals(duplicateArthur): " + c1.equals(duplicateArthur));
         System.out.println("Tambah duplikat 'Arthur': " + manager.addCharacter(duplicateArthur));
         System.out.println("Total karakter terdaftar: " + manager.getTotalCharacters());
 
-        // Uji findByName & removeCharacter
         System.out.println("Cari 'Merlin': " + manager.findByName("Merlin"));
         System.out.println("Hapus 'Legolas': " + manager.removeCharacter("Legolas"));
         System.out.println("Total karakter setelah hapus 'Legolas': " + manager.getTotalCharacters());
 
-        // Eksperimen getAllCharacters() mengembalikan salinan, bukan referensi asli
         System.out.println("\n=== Sprint #2: Eksperimen Salinan getAllCharacters() ===");
         ArrayList<Character> salinanList = manager.getAllCharacters();
         int jumlahSebelumClear = salinanList.size();
@@ -60,7 +53,6 @@ public class Main {
         System.out.println("Ukuran list salinan setelah di-clear(): " + salinanList.size());
         System.out.println("Ukuran list asli di manager (tetap " + jumlahSebelumClear + "): " + manager.getTotalCharacters());
 
-        // --- SPRINT #2 — BAGIAN B: Mini-Challenge (getAverageLevel & findByType) ---
         System.out.println("\n=== Sprint #2: Mini-Challenge ===");
         System.out.println("Rata-rata level karakter: " + manager.getAverageLevel());
 
@@ -73,30 +65,29 @@ public class Main {
             System.out.println(" - " + mage);
         }
 
-        // --- SPRINT #2 — BAGIAN C: Fitur Analitik Sendiri (findStrongest) ---
         System.out.println("\n=== Sprint #2: Fitur Analitik findStrongest() ===");
         System.out.println("Karakter terkuat (attackPower tertinggi): " + manager.findStrongest());
 
-        // --- SPRINT #3 (TP8) & SPRINT #4 (TP10): Penambahan Karakter & MainWindow v0.4 ---
-        // Set level agar mencakup level 1 (disabled), level menengah, dan level >= 5 (highlight emas & bold)
+        // --- SPRINT #5 (TP12): Minimal 8 Karakter Variasi Level & Role ---
+        // Saat ini di manager ada 4 karakter: Arthur (lv.5), Merlin (lv.3), Ezio (lv.1), Morgana (lv.4).
+        // Tambahkan 4 karakter baru agar total menjadi 8 karakter.
         c4.setLevel(1);
-
         Character c6 = new Character("Sylvanas", CharacterType.ARCHER, 5, 110);
         Character c7 = new Character("Garrus", CharacterType.WARRIOR, 6, 70);
+        Character c8 = new Character("Valkyrie", CharacterType.ROGUE, 4, 130);
+        Character c9 = new Character("Alarak", CharacterType.MAGE, 2, 160);
+
         manager.addCharacter(c6);
         manager.addCharacter(c7);
+        manager.addCharacter(c8);
+        manager.addCharacter(c9);
 
-        System.out.println("\n=== Sprint #4 (TP10): Meluncurkan MainWindow v0.4 ===");
+        System.out.println("\n=== Sprint #5 (TP12): Meluncurkan MainWindow v0.5 ===");
         System.out.println("Total karakter di MainWindow: " + manager.getTotalCharacters());
 
         SwingUtilities.invokeLater(() -> {
             MainWindow mainWindow = new MainWindow(manager);
             mainWindow.setVisible(true);
-
-            // Opsional untuk menguji pembaruan tampilan secara dinamis:
-            // c2.setLevel(7);
-            // manager.addCharacter(new Character("Valkyrie", CharacterType.ROGUE, 5, 130));
-            // mainWindow.refreshView();
         });
     }
 }
