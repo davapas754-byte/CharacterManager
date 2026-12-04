@@ -1,17 +1,19 @@
-## TP10 — Character Manager Sprint #4 (Theming & MVC Properties)
+## TP12 — Character Manager Sprint #5 (Layout, UI Responsif & MVC)
 
-### 📸 Screenshot Perbandingan Tampilan
-1. Screenshot 2026-10-31 024337.png
-2. Screenshot 2026-10-31 024017.png
+### 📸 Screenshot Pengujian Resize (3 Screenshot)
+1. **Ukuran Awal**: `[screenshots/sprint-5/Screenshot 2026-12-04 142803.png]`
+2. **Jendela Dilebarkan**: `[screenshots/sprint-5/Screenshot 2026-12-04 142813.png]`
+3. **Jendela Dikecilkan (Scrollbar Tampak)**: `[screenshots/sprint-5/Screenshot 2026-12-04 142856.png]`
 
-### 🎨 Alasan Arsitektur MVC pada Pengaturan Warna
-Warna dan aspek visual disimpan di `AppTheme` (`view`) dan **bukan** sebagai atribut pada class `Character` (`model`) untuk menjaga **pola pemisahan tanggung jawab MVC**. Class `Character` murni bertanggung jawab mengelola state dan logika domain bisnis karakter (seperti level, nama, dan perhitungan status). Jika `Character` mengimpor library Swing/AWT (`java.awt.Color`), layer Model akan terikat kuat (*tightly coupled*) pada framework GUI desktop. Hal ini membuat layer Model sulit diuji (*unit testing*) secara independen dan menghambat migrasi jika aplikasi di masa depan beralih ke platform lain (seperti CLI, Android, atau web).
+### 📐 Struktur Panel Bersarang Aplikasi
+`MainWindow` v0.5 memakai `BorderLayout` sebagai layout utama dengan empat wilayah aktif: `NORTH` memuat judul dan panel statistik `GridLayout(2, 2)`, `CENTER` memuat `JScrollPane` yang membungkus panel pembungkus (`BorderLayout` di posisi `NORTH`) berisi daftar kartu karakter berbasis `BoxLayout` vertikal, `EAST` memuat panel legenda role berbasis `BoxLayout.Y_AXIS` dengan `strut` dan `glue` dari `CharacterType.values()`, serta `SOUTH` memuat bar status dengan teks di kiri dan `"v0.5"` di kanan. Susunan panel bersarang ini membagi ruang secara modular agar tiap bagian menyesuaikan ukuran sesuai perannya saat ukuran jendela berubah.
 
-### ⚙️ Dua Properti Tambahan yang Dipilih
-1. **Border Khusus Per Role (`BorderFactory.createCompoundBorder`)**:
-   - **Alasan**: Memberikan penanda visual berupa garis tepi dengan warna aksen yang lebih terang di sekeliling kartu karakter, dikombinasikan dengan *empty padding* di dalam. Hal ini mempertegas batas antar-kartu dan meningkatkan pembacaan hirarki visual per *role*.
-2. **Tooltip Rich-Text Dinamis (`setToolTipText`)**:
-   - **Alasan**: Menampilkan pop-up informasi detail saat kursor melayang (*hover*) di atas kartu karakter, mencakup deskripsi peranan *role* dan rincian HP/ATK. Ini memberikan konteks tambahan bagi pengguna tanpa membuat tampilan kartu utama menjadi terlalu sesak (*cluttered*).
+### 🧩 Panel Tambahan & Layout yang Ditolak
+- **Panel Tambahan (`GridLayout(2, 2)` di `NORTH`)**:
+  - **Alasan**: Menampilkan empat ringkasan statistik karakter secara rapi dalam kisi 2 baris × 2 kolom yang seimbang dan mudah dibaca tanpa harus menyusun posisi koordinat secara manual.
+- **Layout yang Ditolak**:
+  - **`null` layout (`setLayout(null)`)**: Ditolak karena koordinat tetap membuat tampilan tidak adaptif terhadap perubahan ukuran jendela, skala DPI, atau panjang teks dinamis.
+  - **`FlowLayout` untuk daftar utama**: Ditolak karena membungkus item ke baris baru secara tidak menentu saat lebar jendela diubah.
 
 ### 🔗 Link Google Docs Dokumen Analisis (Bagian D)
-- **Dokumen Analisis**: [JavaVisual_TP10_253303621255_Dava Risqy Alfarizi Pasaribu] (https://docs.google.com/document/d/19oDkryfsqkNypY2nfoiQgxEEjFdotGGoM-o5bnirYo8/edit?usp=sharing)
+- **Dokumen Analisis**: [Link Google Docs Bagian D TP12](https://docs.google.com/document/d/1nnb9f6uehwdTCsZIky64nyBoEic2be0od0bThORZijs/edit?usp=sharing)
