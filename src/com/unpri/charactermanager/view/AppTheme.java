@@ -12,7 +12,7 @@ public final class AppTheme {
     public static final Color BG_CARD_FALLBACK = new Color(45, 52, 72);
     public static final Color TEXT_LIGHT = new Color(248, 250, 252);
     public static final Color TEXT_SUBTLE = new Color(203, 213, 225);
-    public static final Color LEVEL_HIGHLIGHT_TEXT = new Color(255, 224, 102);
+    public static final Color LEVEL_HIGHLIGHT_TEXT = TEXT_LIGHT;
     public static final Color STAT_ACCENT = new Color(125, 211, 252);
 
     public static final Color COLOR_WARRIOR = new Color(214, 48, 49);
