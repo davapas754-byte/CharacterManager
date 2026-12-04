@@ -5,3 +5,6 @@ bin/
 # IDE metadata
 .settings/
 .vscode/
+
+.classpath
+.project
