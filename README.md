@@ -1,19 +1,30 @@
-## TP12 — Character Manager Sprint #5 (Layout, UI Responsif & MVC)
+## TP14 — Character Manager Sprint #6 (Form Input, Validasi & Analisis MVC)
 
-### 📸 Screenshot Pengujian Resize (3 Screenshot)
-1. **Ukuran Awal**: `[screenshots/sprint-5/Screenshot 2026-12-04 142803.png]`
-2. **Jendela Dilebarkan**: `[screenshots/sprint-5/Screenshot 2026-12-04 142813.png]`
-3. **Jendela Dikecilkan (Scrollbar Tampak)**: `[screenshots/sprint-5/Screenshot 2026-12-04 142856.png]`
+### 📸 Screenshot Pengujian Form & Validasi (3 Screenshot)
+1. **Error Nama Kosong**: `[screenshots/sprint-6/Screenshot 2026-12-04 150116.png]`
+2. **Error Nama Duplikat**: `[screenshots/sprint-6/Screenshot 2026-12-04 150130.png]`
+3. **Sukses Menambahkan Karakter (Kartu Baru Tampil)**: `[screenshots/sprint-6/Screenshot 2026-12-04 150155.png]`
 
-### 📐 Struktur Panel Bersarang Aplikasi
-`MainWindow` v0.5 memakai `BorderLayout` sebagai layout utama dengan empat wilayah aktif: `NORTH` memuat judul dan panel statistik `GridLayout(2, 2)`, `CENTER` memuat `JScrollPane` yang membungkus panel pembungkus (`BorderLayout` di posisi `NORTH`) berisi daftar kartu karakter berbasis `BoxLayout` vertikal, `EAST` memuat panel legenda role berbasis `BoxLayout.Y_AXIS` dengan `strut` dan `glue` dari `CharacterType.values()`, serta `SOUTH` memuat bar status dengan teks di kiri dan `"v0.5"` di kanan. Susunan panel bersarang ini membagi ruang secara modular agar tiap bagian menyesuaikan ukuran sesuai perannya saat ukuran jendela berubah.
+### 🧪 Tabel Uji Validasi & Catatan Perbaikan
+| Input (Nama, Role, Level) | Hasil Diharapkan | Hasil Nyata | Lapisan yang Menangkap |
+| :--- | :--- | :--- | :--- |
+| `""`, `WARRIOR`, `5` | Ditolak; pesan nama kosong, border merah, fokus ke field nama | `[Isi hasil nyata]` | View (`CharacterFormPanel`) |
+| `"A"`, `ARCHER`, `3` | Ditolak; pesan panjang nama minimal 2 karakter, border merah | `[Isi hasil nyata]` | View (`CharacterFormPanel`) |
+| `"  Arthur"`, `WARRIOR`, `4` | Ditolak; pesan nama tidak boleh diawali spasi ganda | `[Isi hasil nyata]` | View (`CharacterFormPanel`) |
+| `"Arthur@123"`, `ROGUE`, `2` | Ditolak; pesan format karakter tidak valid | `[Isi hasil nyata]` | View (`CharacterFormPanel`) |
+| `"Arthur"` (duplikat), `MAGE`, `4` | Ditolak; pesan nama sudah digunakan, daftar tidak bertambah | `[Isi hasil nyata]` | View (`validateName`) + Model (`isNameTaken`) |
+| `"Gandalf"`, `MAGE`, `75` | Ditolak; pesan `MAGE` maksimal level 60 tampil dari `IllegalArgumentException` | `[Isi hasil nyata]` | Model (`Character` / `IllegalArgumentException`) |
+| `"Kael"`, `MAGE`, `60` | Diterima; kartu baru muncul di daftar & statistik/list di-refresh | `[Isi hasil nyata]` | Valid (View + Model) |
+| `"  Illidan  "`, `ROGUE`, `12` | Nama di-`trim()` menjadi `"Illidan"`, diterima & tampil di daftar | `[Isi hasil nyata]` | View (`trim()`) + Model (`Character`) |
 
-### 🧩 Panel Tambahan & Layout yang Ditolak
-- **Panel Tambahan (`GridLayout(2, 2)` di `NORTH`)**:
-  - **Alasan**: Menampilkan empat ringkasan statistik karakter secara rapi dalam kisi 2 baris × 2 kolom yang seimbang dan mudah dibaca tanpa harus menyusun posisi koordinat secara manual.
-- **Layout yang Ditolak**:
-  - **`null` layout (`setLayout(null)`)**: Ditolak karena koordinat tetap membuat tampilan tidak adaptif terhadap perubahan ukuran jendela, skala DPI, atau panjang teks dinamis.
-  - **`FlowLayout` untuk daftar utama**: Ditolak karena membungkus item ke baris baru secara tidak menentu saat lebar jendela diubah.
+- **Catatan Perbedaan Hasil Nyata vs Harapan & Tindakan Perbaikan:** `[Tuliskan jika ada perbedaan antara hasil nyata dan harapan saat pengujian—misalnya urutan pengecekan spasi ganda vs trim, pesan exception yang muncul, atau pemulihan border—serta perbaikan yang dilakukan pada kode; jika seluruh kasus sudah sesuai, tuliskan bahwa semua skenario berjalan sesuai harapan.]`
+
+### 🧩 Aturan Validasi Tambahan & Penempatan Lapisan
+- **Larangan Nama Diawali Spasi Ganda (`View`):** Diletakkan di `CharacterFormPanel` karena berkaitan langsung dengan pemeriksaan format mentah input pengguna pada form sebelum dilakukan normalisasi `trim()` dan pembuatan objek.
+- **Batas Maksimal Total Karakter (`Model` — `MAX_CHARACTERS = 20`) & Batas Level `MAGE` Maksimal `60` (`Model`):** Diletakkan di lapisan `Model` (`CharacterManager` dan `Character`) karena menjaga integritas data dan aturan domain harus berlaku secara konsisten meski data berasal dari luar form.
+
+### ⚠️ Kompromi Sementara pada Sprint #6
+Pada Sprint #6, penanganan aksi tombol pada `CharacterFormPanel` masih menggunakan `ActionListener` minimal di dalam panel form serta memanggil `manager.addCharacter(...)` dan pemicu `refreshList()` secara langsung dari lapisan `View`. Pendekatan ini dipilih agar alur form dan validasi berlapis dapat diuji cepat tanpa menambah lapisan *controller* terpisah terlebih dahulu. Pada tahap arsitektur berikutnya, koordinasi aksi dan pembaruan alur data akan dipindahkan agar tanggung jawab `View` tetap fokus pada tampilan dan interaksi antarmuka.
 
 ### 🔗 Link Google Docs Dokumen Analisis (Bagian D)
-- **Dokumen Analisis**: [Link Google Docs Bagian D TP12](https://docs.google.com/document/d/1nnb9f6uehwdTCsZIky64nyBoEic2be0od0bThORZijs/edit?usp=sharing)
+- **Dokumen Analisis**: [JavaVisual_TP14_253303621255_Dava Risqy Alfarizi Pasaribu](https://docs.google.com/document/d/1S6oV28DyIUz6lQ1v4o6BmJ43eQ_P4UyumTAK29y7hgU/edit?usp=sharing)
