@@ -1,0 +1,7 @@
+# Compiled Java output
+bin/
+*.class
+
+# IDE metadata
+.settings/
+.vscode/
