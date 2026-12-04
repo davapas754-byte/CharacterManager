@@ -1,5 +1,7 @@
 package com.unpri.charactermanager.model;
 
+import java.util.Objects;
+
 public class Character {
     private String name;
     private CharacterType type;
@@ -17,8 +19,16 @@ public class Character {
     public Character(String name, CharacterType type, int level, int mana) {
         this.name = name;
         this.type = type;
-        setLevel(level);
-        setMana(mana);
+        if (level < 1) {
+            throw new IllegalArgumentException("Level minimal adalah 1");
+        }
+        if (mana < 0) {
+            throw new IllegalArgumentException("Mana tidak boleh bernilai negatif!");
+        }
+        this.level = level;
+        this.hitPoints = 100 + (level * 20);
+        this.attackPower = 15 + (level * 5);
+        this.mana = mana;
     }
 
     // Getter & Setter
@@ -83,6 +93,23 @@ public class Character {
     // Method baru Bagian B
     public boolean isAlive() {
         return this.hitPoints > 0;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Character)) {
+            return false;
+        }
+        Character other = (Character) obj;
+        return Objects.equals(this.name, other.name);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(name);
     }
 
     @Override
