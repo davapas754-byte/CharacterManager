@@ -1,7 +1,9 @@
-import com.unpri.charactermanager.model.CharacterManager;
 import com.unpri.charactermanager.model.Character;
+import com.unpri.charactermanager.model.CharacterManager;
 import com.unpri.charactermanager.model.CharacterType;
+import com.unpri.charactermanager.view.MainWindow;
 import java.util.ArrayList;
+import javax.swing.SwingUtilities;
 
 public class Main {
     public static void main(String[] args) {
@@ -74,5 +76,27 @@ public class Main {
         // --- SPRINT #2 — BAGIAN C: Fitur Analitik Sendiri (findStrongest) ---
         System.out.println("\n=== Sprint #2: Fitur Analitik findStrongest() ===");
         System.out.println("Karakter terkuat (attackPower tertinggi): " + manager.findStrongest());
+
+        // --- SPRINT #3 (TP8): Penambahan Karakter (Minimal 5 Total) & MainWindow ---
+        // Saat ini di manager ada 4 karakter (Arthur lv.5, Merlin lv.3, Ezio lv.1, Morgana lv.4).
+        // Tambahkan 2 karakter baru agar total minimal 5 karakter (menjadi 6 karakter).
+        Character c6 = new Character("Sylvanas", CharacterType.ARCHER, 4, 110);
+        Character c7 = new Character("Garrus", CharacterType.WARRIOR, 3, 70);
+        manager.addCharacter(c6);
+        manager.addCharacter(c7);
+
+        System.out.println("\n=== Sprint #3 (TP8): Meluncurkan MainWindow ===");
+        System.out.println("Total karakter di MainWindow: " + manager.getTotalCharacters());
+
+        SwingUtilities.invokeLater(() -> {
+            MainWindow mainWindow = new MainWindow(manager);
+            mainWindow.setVisible(true);
+
+            // Opsional untuk screenshot Bagian B poin 3 ("sesudah data diubah"):
+            // Buka komentar di bawah ini lalu jalankan ulang untuk melihat statistik rata-rata level berubah:
+            // c2.setLevel(8);
+            // manager.addCharacter(new Character("Valkyrie", CharacterType.ROGUE, 7, 130));
+            // mainWindow.refreshView();
+        });
     }
 }
